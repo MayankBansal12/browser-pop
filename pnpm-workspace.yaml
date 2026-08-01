@@ -1,5 +1,7 @@
 packages:
   - apps/*
   - packages/*
+onlyBuiltDependencies:
+  - esbuild
 catalog:
-  convex: ^1.29.3
+  convex: ^1.42.3
