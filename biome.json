@@ -10,6 +10,9 @@
 		"includes": [
 			"**",
 			"!**/.next",
+			"!**/.react-router",
+			"!**/build",
+			"!**/convex/_generated",
 			"!**/dist",
 			"!**/.turbo",
 			"!**/dev-dist",
@@ -35,7 +38,7 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true,
+			"preset": "recommended",
 			"correctness": {
 				"useExhaustiveDependencies": "info"
 			},
