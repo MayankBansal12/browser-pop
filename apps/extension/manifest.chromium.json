@@ -1,0 +1,50 @@
+{
+	"manifest_version": 3,
+	"name": "BrowserPop",
+	"description": "Block distracting websites during focus hours and timed sessions.",
+	"version": "0.1.0",
+	"permissions": [
+		"storage",
+		"alarms",
+		"tabs",
+		"scripting",
+		"declarativeNetRequest"
+	],
+	"host_permissions": ["<all_urls>"],
+	"background": {
+		"service_worker": "background.js"
+	},
+	"content_scripts": [
+		{
+			"matches": ["<all_urls>"],
+			"js": ["content.js"],
+			"run_at": "document_idle"
+		}
+	],
+	"action": {
+		"default_title": "BrowserPop",
+		"default_popup": "popup.html",
+		"default_icon": {
+			"16": "icons/icon-16.png",
+			"32": "icons/icon-32.png",
+			"48": "icons/icon-48.png",
+			"128": "icons/icon-128.png"
+		}
+	},
+	"options_ui": {
+		"page": "options.html",
+		"open_in_tab": true
+	},
+	"icons": {
+		"16": "icons/icon-16.png",
+		"32": "icons/icon-32.png",
+		"48": "icons/icon-48.png",
+		"128": "icons/icon-128.png"
+	},
+	"web_accessible_resources": [
+		{
+			"resources": ["blocked.html"],
+			"matches": ["<all_urls>"]
+		}
+	]
+}

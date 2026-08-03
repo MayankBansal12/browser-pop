@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>BrowserPop logo</title>
+  <rect width="128" height="128" rx="28" fill="#1c1917"/>
+  <circle cx="96" cy="32" r="14" fill="#ea580c"/>
+  <path fill="#fafaf9" d="M31 25h36c20 0 32 10 32 26 0 10-5 18-14 22 12 4 18 13 18 26 0 19-14 29-38 29H31V25Zm34 39c10 0 15-4 15-12 0-7-5-11-15-11H50v23h15Zm2 47c11 0 17-5 17-14 0-9-6-14-18-14H50v28h17Z"/>
+</svg>

@@ -50,6 +50,7 @@ Your app will connect to the Convex cloud backend automatically.
 ```
 browser-pop/
 ├── apps/
+│   ├── extension/   # Chrome, Edge, and Firefox extension
 │   ├── web/         # Frontend application (React + React Router)
 ├── packages/
 │   ├── backend/     # Convex backend functions and schema
@@ -60,6 +61,7 @@ browser-pop/
 - `pnpm run dev`: Start all applications in development mode
 - `pnpm run build`: Build all applications
 - `pnpm run dev:web`: Start only the web application
+- `pnpm run dev:extension`: Start only the extension UI development server
 - `pnpm run dev:setup`: Setup and configure your Convex project
 - `pnpm run check-types`: Check TypeScript types across all apps
 - `pnpm run check`: Run Biome formatting and linting
