@@ -1,0 +1,206 @@
+@import "tailwindcss";
+
+@theme {
+	--font-sans: "Avenir Next", "Segoe UI", ui-sans-serif, sans-serif;
+	--font-display: "Trebuchet MS", "Avenir Next", ui-sans-serif, sans-serif;
+}
+
+:root {
+	font-family: var(--font-sans);
+	color: #2f3540;
+	background: #e4e7ec;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	min-width: 320px;
+	min-height: 100vh;
+	background-color: #e4e7ec;
+}
+
+button,
+input,
+textarea,
+select {
+	font: inherit;
+}
+
+button,
+label,
+select {
+	cursor: pointer;
+}
+
+.popup-body {
+	width: 360px;
+	min-height: auto;
+	max-height: 600px;
+	overflow-y: auto;
+}
+
+.field {
+	@apply min-h-11 w-full rounded-xl border-0 bg-[#e4e7ec] px-3 py-2.5 text-sm text-slate-800 outline-none placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-slate-600 focus-visible:outline-offset-2;
+	box-shadow:
+		inset 3px 3px 7px #c4c7cc,
+		inset -3px -3px 7px #ffffff;
+}
+
+.button-primary {
+	@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-0 bg-slate-800 px-4 py-2 text-sm font-bold text-white outline-none hover:bg-slate-700 focus-visible:outline-2 focus-visible:outline-slate-700 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+	box-shadow:
+		5px 5px 10px #c0c3c8,
+		-5px -5px 10px #ffffff;
+}
+
+.button-secondary {
+	@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-0 bg-[#e4e7ec] px-4 py-2 text-sm font-bold text-slate-700 outline-none focus-visible:outline-2 focus-visible:outline-slate-600 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+	box-shadow:
+		5px 5px 10px #c4c7cc,
+		-5px -5px 10px #ffffff;
+}
+
+.button-danger {
+	@apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-bold text-white shadow-sm outline-none hover:bg-red-800 focus-visible:ring-2 focus-visible:ring-red-700 focus-visible:ring-offset-2;
+}
+
+.section-title {
+	@apply text-balance font-display text-xl font-bold;
+}
+
+.icon-button {
+	@apply grid size-11 place-items-center rounded-xl text-slate-600 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-slate-950 focus-visible:outline-offset-2;
+}
+
+.duration-button {
+	@apply min-h-11 rounded-xl border border-slate-300 bg-white font-bold text-slate-600 text-sm hover:border-slate-500 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-slate-950 focus-visible:outline-offset-2;
+}
+
+.duration-button-active {
+	@apply min-h-11 rounded-xl border border-slate-950 bg-slate-950 font-bold text-white text-sm focus-visible:outline-2 focus-visible:outline-slate-950 focus-visible:outline-offset-2;
+}
+
+.duration-input {
+	@apply min-h-11 min-w-0 rounded-xl border border-slate-300 bg-white px-2 text-center font-bold text-slate-950 text-sm tabular-nums outline-none placeholder:text-slate-500 focus:border-slate-950 focus:ring-2 focus:ring-slate-950/10;
+}
+
+.bg-neu {
+	background: #e4e7ec;
+}
+
+.neu-panel {
+	border-radius: 18px;
+	background: #e4e7ec;
+	box-shadow:
+		7px 7px 15px #c2c5ca,
+		-7px -7px 15px #ffffff;
+}
+
+.neu-inset {
+	background: #e4e7ec;
+	box-shadow:
+		inset 5px 5px 11px #c2c5ca,
+		inset -5px -5px 11px #ffffff;
+}
+
+.neu-field {
+	@apply min-h-11 w-full rounded-xl border-0 bg-[#e4e7ec] px-3 text-sm text-slate-800 outline-none placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-slate-600 focus-visible:outline-offset-2;
+	box-shadow:
+		inset 3px 3px 7px #c4c7cc,
+		inset -3px -3px 7px #ffffff;
+}
+
+.neu-button,
+.neu-primary {
+	@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-0 px-4 text-sm font-bold outline-none focus-visible:outline-2 focus-visible:outline-slate-700 focus-visible:outline-offset-2;
+}
+
+.neu-button {
+	@apply bg-[#e4e7ec] text-slate-700;
+	box-shadow:
+		5px 5px 10px #c2c5ca,
+		-5px -5px 10px #ffffff;
+}
+
+.neu-primary {
+	@apply bg-slate-800 text-white hover:bg-slate-700;
+	box-shadow:
+		5px 5px 10px #bec1c6,
+		-5px -5px 10px #ffffff;
+}
+
+.neu-button:active,
+.neu-icon-button:active,
+.neu-choice-active {
+	box-shadow:
+		inset 3px 3px 6px #c0c3c8,
+		inset -3px -3px 6px #ffffff;
+}
+
+.neu-icon-button {
+	@apply grid size-11 place-items-center rounded-xl border-0 bg-[#e4e7ec] text-slate-600 outline-none focus-visible:outline-2 focus-visible:outline-slate-700 focus-visible:outline-offset-2;
+	box-shadow:
+		4px 4px 8px #c2c5ca,
+		-4px -4px 8px #ffffff;
+}
+
+.neu-choice,
+.neu-choice-active,
+.neu-choice-input {
+	@apply min-h-11 min-w-0 rounded-xl border-0 bg-[#e4e7ec] px-1 text-center font-bold text-slate-600 text-xs tabular-nums outline-none focus-visible:outline-2 focus-visible:outline-slate-700 focus-visible:outline-offset-2;
+}
+
+.neu-choice {
+	box-shadow:
+		3px 3px 7px #c2c5ca,
+		-3px -3px 7px #ffffff;
+}
+
+.neu-choice-active {
+	@apply text-slate-950;
+}
+
+.neu-choice-input {
+	box-shadow:
+		inset 3px 3px 6px #c2c5ca,
+		inset -3px -3px 6px #ffffff;
+}
+
+.neu-tab,
+.neu-tab-active {
+	@apply min-h-11 rounded-xl border-0 bg-[#e4e7ec] px-3 font-bold text-slate-600 text-sm outline-none focus-visible:outline-2 focus-visible:outline-slate-700 focus-visible:outline-offset-2;
+}
+
+.neu-tab-active {
+	@apply text-slate-950;
+	box-shadow:
+		inset 3px 3px 7px #c2c5ca,
+		inset -3px -3px 7px #ffffff;
+}
+
+.neu-day {
+	@apply absolute inset-0 grid place-items-center rounded-full bg-[#e4e7ec] font-bold text-slate-600 text-sm peer-checked:text-slate-950 peer-focus-visible:outline-2 peer-focus-visible:outline-slate-700 peer-focus-visible:outline-offset-2;
+	box-shadow:
+		3px 3px 7px #c2c5ca,
+		-3px -3px 7px #ffffff;
+}
+
+.peer:checked + .neu-day {
+	box-shadow:
+		inset 3px 3px 6px #c2c5ca,
+		inset -3px -3px 6px #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		scroll-behavior: auto;
+		transition-duration: 0.01ms;
+	}
+}
