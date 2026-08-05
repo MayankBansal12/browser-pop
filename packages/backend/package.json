@@ -3,6 +3,7 @@
 	"version": "1.0.0",
 	"scripts": {
 		"check-types": "tsc --project convex/tsconfig.json",
+		"test": "vitest run",
 		"dev": "convex dev",
 		"dev:setup": "convex dev --configure --until-success"
 	},
@@ -11,7 +12,8 @@
 	"description": "",
 	"devDependencies": {
 		"@types/node": "^26.1.2",
-		"typescript": "^7.0.2"
+		"typescript": "^7.0.2",
+		"vitest": "^4.1.10"
 	},
 	"dependencies": {
 		"convex": "catalog:"

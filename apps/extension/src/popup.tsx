@@ -1,10 +1,19 @@
-import { Check, Plus, Settings2 } from "lucide-react";
+import {
+	Check,
+	Clock3,
+	ExternalLink,
+	LogIn,
+	Plus,
+	Settings2,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { Brand, LoadingPanel, Switch } from "./components/ui";
 import "./index.css";
+import { connectExtensionAccount } from "./lib/account-connect";
 import { browserApi } from "./lib/browser";
 import { normalizeHostname } from "./lib/url";
+import { useAccountSummary } from "./lib/use-account-summary";
 import { useExtensionState } from "./lib/use-extension-state";
 
 const DURATIONS = [25, 45, 60] as const;
@@ -28,6 +37,14 @@ function Popup() {
 	const [sessionError, setSessionError] = useState("");
 	const [siteInput, setSiteInput] = useState("");
 	const [siteError, setSiteError] = useState("");
+	const [accountError, setAccountError] = useState("");
+	const [connecting, setConnecting] = useState(false);
+	const {
+		account,
+		summary,
+		status: accountStatus,
+		refresh,
+	} = useAccountSummary();
 
 	useEffect(() => {
 		const timer = window.setInterval(() => setNow(Date.now()), 1000);
@@ -98,6 +115,27 @@ function Popup() {
 	};
 
 	const enabledCount = state.sites.filter((site) => site.enabled).length;
+	const formatToday = (milliseconds: number) => {
+		const minutes = Math.floor(milliseconds / 60_000);
+		const hours = Math.floor(minutes / 60);
+		return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+	};
+	const connectAccount = async () => {
+		setConnecting(true);
+		setAccountError("");
+		try {
+			await connectExtensionAccount();
+			await refresh();
+		} catch (error) {
+			setAccountError(
+				error instanceof Error
+					? error.message
+					: "Could not connect your account.",
+			);
+		} finally {
+			setConnecting(false);
+		}
+	};
 
 	return (
 		<main className="w-[360px] bg-neu px-4 py-4 text-slate-800">
@@ -127,8 +165,61 @@ function Popup() {
 				</div>
 			</header>
 
+			<section className="neu-panel mt-5 p-4" aria-label="Today's activity">
+				{account ? (
+					<div className="flex items-center justify-between gap-4">
+						<div className="min-w-0">
+							<p className="flex items-center gap-1.5 text-slate-500 text-xs">
+								<Clock3 className="size-3.5" aria-hidden="true" /> Today
+								{accountStatus === "offline" ? " · Offline" : ""}
+							</p>
+							<p className="mt-1 font-bold font-display text-2xl tabular-nums">
+								{summary ? formatToday(summary.uniqueAttentionMs) : "—"}
+							</p>
+							<p className="mt-1 truncate text-slate-500 text-xs">
+								{summary?.sites[0]?.key ?? account.email ?? "Account connected"}
+							</p>
+						</div>
+						<button
+							type="button"
+							className="neu-icon-button shrink-0"
+							aria-label="Open BrowserPop dashboard"
+							onClick={() => {
+								const dashboard = import.meta.env.VITE_DASHBOARD_URL as
+									| string
+									| undefined;
+								if (dashboard) void browserApi?.tabs.create({ url: dashboard });
+							}}
+						>
+							<ExternalLink className="size-4" aria-hidden="true" />
+						</button>
+					</div>
+				) : (
+					<div>
+						<p className="font-bold text-sm">See your time across devices</p>
+						<p className="mt-1 text-pretty text-slate-500 text-xs leading-5">
+							Connect with Google or email to sync your activity.
+						</p>
+						<button
+							type="button"
+							className="neu-button mt-3 w-full"
+							disabled={connecting || accountStatus === "loading"}
+							onClick={() => void connectAccount()}
+						>
+							<LogIn className="size-4" aria-hidden="true" />
+							{connecting ? "Connecting…" : "Connect account"}
+						</button>
+					</div>
+				)}
+				{accountError && (
+					<p className="mt-2 text-pretty font-semibold text-red-700 text-xs">
+						{accountError}
+					</p>
+				)}
+			</section>
+
 			{activeSession ? (
-				<section className="neu-panel mt-5 p-5 text-center" aria-live="polite">
+				<section className="neu-panel mt-4 p-5 text-center" aria-live="polite">
 					<div className="neu-inset mx-auto grid size-36 place-items-center rounded-full">
 						<div>
 							<p className="font-bold font-display text-4xl tabular-nums leading-none">
@@ -158,7 +249,7 @@ function Popup() {
 				</section>
 			) : (
 				<>
-					<form className="neu-panel mt-5 p-4" onSubmit={startSession}>
+					<form className="neu-panel mt-4 p-4" onSubmit={startSession}>
 						<h1 className="text-balance font-bold font-display text-xl">
 							Focus
 						</h1>

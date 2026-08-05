@@ -3,18 +3,30 @@ import { createDefaultState } from "./defaults";
 import type { ExtensionState } from "./types";
 
 const STATE_KEY = "browserPopState";
+export const SYNC_DIRTY_KEY = "browserPopCloudDirty";
 let previewState = createDefaultState();
+type StoredExtensionState = Omit<Partial<ExtensionState>, "storageVersion"> & {
+	storageVersion?: number;
+};
 
 export async function loadState(): Promise<ExtensionState> {
-	const defaults = createDefaultState();
 	if (!browserApi) return structuredClone(previewState);
 	const result = await browserApi.storage.local.get(STATE_KEY);
-	const stored = result[STATE_KEY] as Partial<ExtensionState> | undefined;
+	return migrateStoredState(
+		result[STATE_KEY] as StoredExtensionState | undefined,
+	);
+}
+
+export function migrateStoredState(
+	stored: StoredExtensionState | undefined,
+): ExtensionState {
+	const defaults = createDefaultState();
 	if (!stored) return defaults;
 
 	return {
 		...defaults,
 		...stored,
+		storageVersion: 2,
 		schedule: { ...defaults.schedule, ...stored.schedule },
 		messages: Array.isArray(stored.messages)
 			? stored.messages
@@ -28,7 +40,10 @@ export async function saveState(state: ExtensionState): Promise<void> {
 		previewState = structuredClone(state);
 		return;
 	}
-	await browserApi.storage.local.set({ [STATE_KEY]: state });
+	await browserApi.storage.local.set({
+		[STATE_KEY]: state,
+		[SYNC_DIRTY_KEY]: true,
+	});
 }
 
 export function subscribeToState(

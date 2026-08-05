@@ -1,13 +1,113 @@
+import { ACCOUNT_KEY } from "./lib/account";
+import {
+	type ActivityObservation,
+	hostnameForTracking,
+	transitionTracker,
+} from "./lib/activity";
+import { syncActivityOutbox } from "./lib/activity-sync";
 import { requireBrowserApi } from "./lib/browser";
+import {
+	IDLE_THRESHOLD_KEY,
+	queueCloudSync,
+	queueFocusPush,
+	TRACKING_EXCLUSIONS_KEY,
+} from "./lib/cloud-sync";
 import { createDefaultState } from "./lib/defaults";
 import { getBlockingReason } from "./lib/schedule";
 import { loadState, STATE_KEY, saveState } from "./lib/storage";
+import {
+	loadTrackerState,
+	saveTrackerTransition,
+} from "./lib/tracking-storage";
 import type { ExtensionState } from "./lib/types";
 
 const TICK_ALARM = "browser-pop-schedule-tick";
 const SESSION_END_ALARM = "browser-pop-session-end";
 const api = requireBrowserApi();
 let injectedSessionEndsAt: number | null = null;
+let trackingQueue = Promise.resolve();
+
+async function isMediaPlaying(tab: chrome.tabs.Tab): Promise<boolean> {
+	if (tab.id === undefined) return false;
+	try {
+		const results = await api.scripting.executeScript({
+			target: { tabId: tab.id, allFrames: true },
+			func: () =>
+				Array.from(document.querySelectorAll("audio,video")).some((element) => {
+					const media = element as HTMLMediaElement;
+					return !media.paused && !media.ended && media.readyState >= 2;
+				}),
+		});
+		return (
+			results.some((result) => result.result === true) || tab.audible === true
+		);
+	} catch {
+		return tab.audible === true;
+	}
+}
+
+async function observeForeground(): Promise<ActivityObservation> {
+	const trackingSettings = await api.storage.local.get([
+		IDLE_THRESHOLD_KEY,
+		TRACKING_EXCLUSIONS_KEY,
+	]);
+	const idleThreshold =
+		(trackingSettings[IDLE_THRESHOLD_KEY] as number | undefined) ?? 300;
+	const exclusions = new Set(
+		(trackingSettings[TRACKING_EXCLUSIONS_KEY] as string[] | undefined) ?? [],
+	);
+	const idleState = await api.idle.queryState(idleThreshold);
+	const focusedWindow = await api.windows.getLastFocused();
+	const windowFocused =
+		focusedWindow.focused && focusedWindow.id !== api.windows.WINDOW_ID_NONE;
+	if (!windowFocused || focusedWindow.id === undefined) {
+		return {
+			tabId: null,
+			hostname: null,
+			incognito: false,
+			windowFocused: false,
+			idleState,
+			mediaPlaying: false,
+		};
+	}
+	const [tab] = await api.tabs.query({
+		active: true,
+		windowId: focusedWindow.id,
+	});
+	const hostname = hostnameForTracking(tab?.url);
+	return {
+		tabId: tab?.id ?? null,
+		hostname: hostname && !exclusions.has(hostname) ? hostname : null,
+		incognito: tab?.incognito ?? false,
+		windowFocused,
+		idleState,
+		mediaPlaying: tab ? await isMediaPlaying(tab) : false,
+	};
+}
+
+async function reconcileActivity(checkpoint = false): Promise<void> {
+	const [state, observation] = await Promise.all([
+		loadTrackerState(),
+		observeForeground(),
+	]);
+	const result = transitionTracker(
+		state,
+		observation,
+		Date.now(),
+		crypto.randomUUID(),
+		checkpoint,
+	);
+	await saveTrackerTransition(result.state, result.closed);
+	if (checkpoint) await syncActivityOutbox();
+}
+
+function queueActivityReconcile(checkpoint = false) {
+	trackingQueue = trackingQueue
+		.then(() => reconcileActivity(checkpoint))
+		.catch((error) =>
+			console.error("BrowserPop tracking reconcile failed", error),
+		);
+}
 
 async function ensureState(): Promise<ExtensionState> {
 	const result = await api.storage.local.get(STATE_KEY);
@@ -103,26 +203,57 @@ async function scheduleTick(): Promise<void> {
 
 api.runtime.onInstalled.addListener(() => {
 	void ensureState().then(() => Promise.all([scheduleTick(), reconcile()]));
+	queueActivityReconcile();
+	queueCloudSync();
 });
 
 api.runtime.onStartup.addListener(() => {
 	void Promise.all([scheduleTick(), reconcile()]);
+	queueActivityReconcile(true);
+	queueCloudSync();
 });
 
 api.alarms.onAlarm.addListener((alarm) => {
 	if (alarm.name === TICK_ALARM || alarm.name === SESSION_END_ALARM) {
 		void reconcile();
+		if (alarm.name === TICK_ALARM) queueActivityReconcile(true);
+		if (alarm.name === TICK_ALARM) queueCloudSync();
 	}
 });
 
+api.tabs.onActivated.addListener(() => queueActivityReconcile());
+api.tabs.onUpdated.addListener((_tabId, changeInfo) => {
+	if (changeInfo.url || changeInfo.status || changeInfo.audible !== undefined) {
+		queueActivityReconcile();
+	}
+});
+api.tabs.onRemoved.addListener(() => queueActivityReconcile());
+api.windows.onFocusChanged.addListener(() => queueActivityReconcile());
+api.idle.onStateChanged.addListener(() => queueActivityReconcile());
+
 api.storage.onChanged.addListener((changes, areaName) => {
-	if (areaName === "local" && changes[STATE_KEY]) void reconcile();
+	if (areaName !== "local") return;
+	if (changes[STATE_KEY]) {
+		void reconcile();
+		const state = changes[STATE_KEY].newValue as ExtensionState | undefined;
+		if (state) queueFocusPush(state.session);
+		queueCloudSync();
+	}
+	if (changes[ACCOUNT_KEY]?.newValue) {
+		void loadState().then((state) => {
+			queueFocusPush(state.session);
+			queueCloudSync();
+		});
+	}
 });
 
 api.runtime.onMessage.addListener((message, sender) => {
 	if (message?.type === "CLOSE_BLOCKED_TAB" && sender.tab?.id !== undefined) {
 		void api.tabs.remove(sender.tab.id);
 	}
+	if (message?.type === "MEDIA_STATE_CHANGED") queueActivityReconcile();
 });
 
 void Promise.all([scheduleTick(), reconcile()]);
+queueActivityReconcile(true);
+queueCloudSync();

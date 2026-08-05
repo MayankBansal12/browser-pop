@@ -24,7 +24,7 @@ export function createDefaultMessages(): BlockMessage[] {
 
 export function createDefaultState(): ExtensionState {
 	return {
-		storageVersion: 1,
+		storageVersion: 2,
 		blockerEnabled: true,
 		sites: [],
 		schedule: {

@@ -8,17 +8,40 @@
  * @module
  */
 
-import type {
-	ApiFromModules,
-	FilterApi,
-	FunctionReference,
-} from "convex/server";
+import type * as accounts from "../accounts.js";
+import type * as activity from "../activity.js";
+import type * as crons from "../crons.js";
+import type * as devices from "../devices.js";
 import type * as healthCheck from "../healthCheck.js";
-import type * as todos from "../todos.js";
+import type * as lib_auth from "../lib/auth.js";
+import type * as lib_credentials from "../lib/credentials.js";
+import type * as lib_extensionRedirect from "../lib/extensionRedirect.js";
+import type * as lib_intervals from "../lib/intervals.js";
+import type * as pairing from "../pairing.js";
+import type * as preferences from "../preferences.js";
+import type * as retention from "../retention.js";
+import type * as sync from "../sync.js";
+
+import type {
+  ApiFromModules,
+  FilterApi,
+  FunctionReference,
+} from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-	healthCheck: typeof healthCheck;
-	todos: typeof todos;
+  accounts: typeof accounts;
+  activity: typeof activity;
+  crons: typeof crons;
+  devices: typeof devices;
+  healthCheck: typeof healthCheck;
+  "lib/auth": typeof lib_auth;
+  "lib/credentials": typeof lib_credentials;
+  "lib/extensionRedirect": typeof lib_extensionRedirect;
+  "lib/intervals": typeof lib_intervals;
+  pairing: typeof pairing;
+  preferences: typeof preferences;
+  retention: typeof retention;
+  sync: typeof sync;
 }>;
 
 /**
@@ -30,8 +53,8 @@ declare const fullApi: ApiFromModules<{
  * ```
  */
 export declare const api: FilterApi<
-	typeof fullApi,
-	FunctionReference<any, "public">
+  typeof fullApi,
+  FunctionReference<any, "public">
 >;
 
 /**
@@ -43,8 +66,8 @@ export declare const api: FilterApi<
  * ```
  */
 export declare const internal: FilterApi<
-	typeof fullApi,
-	FunctionReference<any, "internal">
+  typeof fullApi,
+  FunctionReference<any, "internal">
 >;
 
 export declare const components: {};

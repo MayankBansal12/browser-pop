@@ -28,7 +28,7 @@ export type BlockMessage = {
 };
 
 export type ExtensionState = {
-	storageVersion: 1;
+	storageVersion: 2;
 	blockerEnabled: boolean;
 	sites: SiteRule[];
 	schedule: RecurringSchedule;

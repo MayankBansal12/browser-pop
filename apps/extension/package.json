@@ -1,7 +1,7 @@
 {
 	"name": "extension",
 	"private": true,
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"type": "module",
 	"scripts": {
 		"build": "pnpm run build:chromium && pnpm run build:firefox",
@@ -13,7 +13,9 @@
 		"validate": "node scripts/validate-builds.mjs"
 	},
 	"dependencies": {
+		"@browser-pop/backend": "workspace:*",
 		"clsx": "^2.1.1",
+		"convex": "catalog:",
 		"lucide-react": "^1.28.0",
 		"radix-ui": "^1.6.7",
 		"react": "19.2.8",

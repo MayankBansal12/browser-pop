@@ -9,23 +9,11 @@ import {
 import type { Route } from "./+types/root";
 import "./index.css";
 
-import { ConvexProvider, ConvexReactClient } from "convex/react";
-import Header from "./components/header";
+import { AppProviders } from "./components/app-providers";
 import { ThemeProvider } from "./components/theme-provider";
 import { Toaster } from "./components/ui/sonner";
 
-export const links: Route.LinksFunction = () => [
-	{ rel: "preconnect", href: "https://fonts.googleapis.com" },
-	{
-		rel: "preconnect",
-		href: "https://fonts.gstatic.com",
-		crossOrigin: "anonymous",
-	},
-	{
-		rel: "stylesheet",
-		href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
-	},
-];
+export const links: Route.LinksFunction = () => [];
 
 export function Layout({ children }: { children: React.ReactNode }) {
 	return (
@@ -46,24 +34,18 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
-	const convex = new ConvexReactClient(
-		import.meta.env.VITE_CONVEX_URL as string,
-	);
 	return (
-		<ConvexProvider client={convex}>
+		<AppProviders>
 			<ThemeProvider
 				attribute="class"
-				defaultTheme="dark"
+				defaultTheme="light"
 				disableTransitionOnChange
 				storageKey="vite-ui-theme"
 			>
-				<div className="grid h-svh grid-rows-[auto_1fr]">
-					<Header />
-					<Outlet />
-				</div>
+				<Outlet />
 				<Toaster richColors />
 			</ThemeProvider>
-		</ConvexProvider>
+		</AppProviders>
 	);
 }
 

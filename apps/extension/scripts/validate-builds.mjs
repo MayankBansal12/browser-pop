@@ -30,10 +30,24 @@ async function validate(target) {
 		throw new Error(`${target}: missing declarativeNetRequest permission`);
 	}
 	if (!manifest.permissions?.includes("scripting")) {
-		throw new Error(`${target}: missing scripting permission for the focus dock`);
+		throw new Error(
+			`${target}: missing scripting permission for the focus dock`,
+		);
+	}
+	if (!manifest.permissions?.includes("idle")) {
+		throw new Error(
+			`${target}: missing idle permission for attention tracking`,
+		);
+	}
+	if (!manifest.permissions?.includes("identity")) {
+		throw new Error(
+			`${target}: missing identity permission for account pairing`,
+		);
 	}
 	if (
-		!manifest.content_scripts?.some((entry) => entry.js?.includes("content.js"))
+		!manifest.content_scripts?.some(
+			(entry) => entry.js?.includes("content.js") && entry.all_frames === true,
+		)
 	) {
 		throw new Error(`${target}: focus dock content script is not configured`);
 	}
@@ -56,6 +70,16 @@ async function validate(target) {
 		}
 		if (!manifest.browser_specific_settings?.gecko?.id) {
 			throw new Error("firefox: missing Gecko extension ID");
+		}
+		const data =
+			manifest.browser_specific_settings?.gecko?.data_collection_permissions;
+		if (
+			!data?.required?.includes("browsingActivity") ||
+			!data.required.includes("personallyIdentifyingInfo")
+		) {
+			throw new Error(
+				"firefox: browsing and account data disclosures are incomplete",
+			);
 		}
 	}
 
